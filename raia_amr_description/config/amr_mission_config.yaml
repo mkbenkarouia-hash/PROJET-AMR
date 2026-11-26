@@ -1,0 +1,53 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# CONFIGURATION CENTRALE DU ROBOT MOBILE AUTONOME — AMR 4.0
+# Projet Projet Individuel — Robotique Mobile & IA | Atelier CMS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+amr_system:
+  ros__parameters:
+    use_sim_time: true
+    robot_name: "raia_amr"
+    robot_model: "Differential Drive 2-Wheel + 2 Casters"
+
+    # ── Modes de conduite et supervision
+    initial_control_mode: "AUTONOMOUS"       # "AUTONOMOUS", "MANUAL", "EMERGENCY_STOP"
+    teleop_timeout_sec: 0.45                 # Délai deadman switch en secondes
+    estop_latched: true                      # Nécessite un déverrouillage explicite
+
+    # ── Limites de vitesse en téléopération manuelle
+    teleop_max_linear_vel: 0.50              # m/s
+    teleop_min_linear_vel: -0.30             # m/s (marche arrière sécurisée)
+    teleop_max_angular_vel: 1.20             # rad/s
+
+    # ── Vitesses en navigation autonome Nav2
+    nav_max_linear_vel: 0.45                 # m/s
+    nav_min_linear_vel: 0.16                 # m/s en courbe
+    nav_max_angular_vel: 0.70                # rad/s
+
+    # ── Sécurité et distances d'alerte (ISO 3691-4)
+    obstacle_warning_distance: 1.15          # m : Déclenchement alerte
+    obstacle_stop_distance: 0.85             # m : Arrêt d'urgence piéton
+    obstacle_clearance_confirm_sec: 1.5      # s : Maintien avant reprise automatique
+
+    # ── Synthèse vocale & Narrateur
+    narrator_enabled: true
+    narrator_voice_lang: "fr"                # "fr" (Français) ou "en" (Anglais)
+    narrator_voice_rate: 145                 # Mots par minute
+    narrator_speech_volume: 1.0              # 0.0 à 1.0
+
+    # ── Enregistrement
+    auto_record_video: false
+    auto_record_bag: false
+    records_dir: "records"
+
+    # ── Topics standards du multiplexeur
+    topics:
+      cmd_vel_out: "/cmd_vel"
+      cmd_vel_nav: "/cmd_vel_nav"
+      cmd_vel_teleop: "/cmd_vel_teleop"
+      control_mode: "/control_mode"
+      emergency_stop: "/emergency_stop"
+      mission_event: "/mission_event"
+      amr_telemetry: "/amr_telemetry"
+      scan: "/scan"
+      camera: "/camera/image_raw"

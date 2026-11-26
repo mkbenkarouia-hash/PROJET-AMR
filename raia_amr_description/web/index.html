@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMR 4.0 — Poste de Conduite, Supervision & Gestion de Flotte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0B1120;
+      --bg-card: #151F32;
+      --bg-card-hover: #1E293B;
+      --border-color: #27354F;
+      --primary: #3B82F6;
+      --primary-hover: #2563EB;
+      --accent: #06B6D4;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --danger-glow: rgba(239, 68, 68, 0.45);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      --header-bg: rgba(21, 31, 50, 0.90);
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F8FAFC;
+      --border-color: #CBD5E1;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --accent: #0891B2;
+      --success: #059669;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --danger-glow: rgba(220, 38, 38, 0.25);
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+      --header-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* ── Header ────────────────────────────────────────── */
+    header {
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #2563EB, #06B6D4);
+      color: white;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 1px;
+    }
+
+    .title-group h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      transition: all 0.2s ease;
+    }
+
+    .mode-pill.auto {
+      color: var(--success);
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .mode-pill.manual {
+      color: var(--warning);
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.15);
+      animation: manualPulse 1.8s infinite alternate;
+    }
+
+    .mode-pill.estop {
+      color: white;
+      background: var(--danger);
+      border-color: #B91C1C;
+      animation: estopFlash 0.8s infinite alternate;
+    }
+
+    @keyframes manualPulse {
+      0% { box-shadow: 0 0 5px rgba(245, 158, 11, 0.3); }
+      100% { box-shadow: 0 0 14px rgba(245, 158, 11, 0.6); }
+    }
+
+    @keyframes estopFlash {
+      0% { box-shadow: 0 0 8px var(--danger-glow); }
+      100% { box-shadow: 0 0 25px var(--danger-glow); }
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger-estop {
+      background: linear-gradient(135deg, #EF4444, #B91C1C);
+      color: white;
+      border: 2px solid #FCA5A5;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      box-shadow: 0 0 14px var(--danger-glow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+
+    .btn-danger-estop:hover {
+      background: #DC2626;
+      box-shadow: 0 0 22px var(--danger-glow);
+    }
+
+    .btn-danger-estop:active {
+      transform: scale(0.95);
+    }
+
+    .btn-record {
+      background: #7F1D1D;
+      border-color: #EF4444;
+      color: #FEE2E2;
+    }
+
+    .btn-record.recording {
+      background: #DC2626;
+      animation: recordBlink 1s infinite;
+    }
+
+    @keyframes recordBlink {
+      50% { opacity: 0.65; }
+    }
+
+    /* ── Mode Switcher Bar ─────────────────────────────── */
+    .mode-bar-container {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mode-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 2px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--text-muted);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active.auto {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--success);
+      color: var(--success);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .mode-btn.active.manual {
+      background: rgba(245, 158, 11, 0.20);
+      border-color: var(--warning);
+      color: var(--warning);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.40);
+    }
+
+    .mode-btn.resume {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mode-btn.resume:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* ── Main Layout ───────────────────────────────────── */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 1920px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (max-width: 1200px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── Colonne Gauche : Carte 2D & Caméra ──────────────── */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .map-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tool-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .tool-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+    }
+
+    .canvas-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: #060B14;
+      overflow: hidden;
+    }
+
+    #mapCanvas {
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+      border-radius: 8px;
+      max-width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 16px;
+      background: rgba(0, 0, 0, 0.20);
+      border-top: 1px solid var(--border-color);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* Grille Inférieure : Caméra + Journal d'événements */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Caméra Gazebo */
+    .cam-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cam-wrapper {
+      position: relative;
+      background: #000;
+      width: 100%;
+      height: 220px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #cameraFeed {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cam-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .cam-live-badge {
+      background: rgba(220, 38, 38, 0.85);
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .cam-fps {
+      background: rgba(0, 0, 0, 0.65);
+      color: #38BDF8;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+
+    /* Journal d'Événements Horodaté */
+    .events-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      height: 275px;
+      overflow: hidden;
+    }
+
+    .events-list {
+      flex: 1;
+      padding: 12px 16px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .event-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .event-time {
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .event-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .event-tag.INIT { background: #1E3A8A; color: #93C5FD; }
+    .event-tag.AUTO { background: #064E3B; color: #6EE7B7; }
+    .event-tag.MANUAL { background: #78350F; color: #FCD34D; }
+    .event-tag.ESTOP { background: #7F1D1D; color: #FCA5A5; }
+    .event-tag.WARN { background: #78350F; color: #FDBA74; }
+
+    /* ── Colonne Droite : Sidebar Pilotage & Télémétrie ── */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Télémétrie Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .telemetry-item {
+      background: rgba(0, 0, 0, 0.20);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .telemetry-item .label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    .telemetry-item .value {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #38BDF8;
+    }
+
+    /* D-Pad Pilotage */
+    .dpad-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .dpad-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dpad-btn {
+      width: 58px;
+      height: 48px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.1s;
+    }
+
+    .dpad-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary);
+    }
+
+    .dpad-btn:active, .dpad-btn.pressed {
+      background: var(--primary);
+      color: white;
+      transform: scale(0.95);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+    }
+
+    .dpad-btn.stop {
+      background: #7F1D1D;
+      border-color: #EF4444;
+      color: #FECACA;
+    }
+
+    .slider-group {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    /* Stations List */
+    .station-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .station-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s;
+    }
+
+    .station-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .station-btn .st-id {
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .station-btn .st-name {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Modal Guide Réseau */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      max-width: 650px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .hardware-spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 12px;
+    }
+
+    .hardware-spec-table th, .hardware-spec-table td {
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .hardware-spec-table th { background: rgba(0,0,0,0.25); color: var(--text-main); }
+    .hardware-spec-table td { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────── -->
+  <header>
+    <div class="brand">
+      <div class="logo-badge">AMR 4.0</div>
+      <div class="title-group">
+        <h1>AMR FLEET SUPERVISION & CONTROL</h1>
+        <p>Atelier CMS Industriel | factory_workshop.world (Master Robotique & IA)</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Badge de Mode en Direct -->
+      <div class="mode-pill auto" id="modePillHeader">
+        <span>●</span> <span id="modeTextHeader">MODE AUTONOME</span>
+      </div>
+
+      <!-- Thème Clair / Sombre -->
+      <button class="btn" id="btnThemeToggle" onclick="toggleTheme()">
+        ☀️ Clair
+      </button>
+
+      <!-- Contrôle Narrateur Vocal -->
+      <button class="btn" id="btnVoiceToggle" onclick="toggleVoice()">
+        🔊 Voix FR
+      </button>
+
+      <!-- Enregistrement Vidéo -->
+      <button class="btn btn-record" id="btnRecordToggle" onclick="toggleRecording()">
+        🔴 Enregistrer
+      </button>
+
+      <!-- Guide IP -->
+      <button class="btn" onclick="openNetworkModal()">
+        🌐 Réseau IP
+      </button>
+
+      <!-- BOUTON D'ARRÊT D'URGENCE PRIORITAIRE -->
+      <button class="btn-danger-estop" id="btnMainEstop" onclick="toggleEmergencyStop()">
+        🛑 ARRÊT D'URGENCE (E-STOP)
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Barre de Sélection des Modes (Objectif 2) ──────── -->
+  <div class="mode-bar-container">
+    <div class="mode-buttons">
+      <button class="mode-btn auto active" id="btnModeAuto" onclick="requestModeAuto()">
+        🤖 1. Mode AUTONOME
+      </button>
+      <button class="mode-btn manual" id="btnModeManual" onclick="requestModeManual()">
+        🎮 2. Prendre la Main (MANUEL)
+      </button>
+      <button class="mode-btn resume" id="btnModeResume" onclick="resumeMissionAuto()">
+        🔄 3. Reprendre la Mission
+      </button>
+    </div>
+
+    <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 12px;">
+      <span>Multiplexeur : <strong style="color: #38BDF8;">raia_cmd_vel_mux</strong> (Priorités : E-STOP > MANUEL > AUTO)</span>
+      <span>•</span>
+      <span>Deadman : <strong style="color: var(--success);">450 ms</strong></span>
+    </div>
+  </div>
+
+  <!-- ── Main Grid ─────────────────────────────────────── -->
+  <main>
+    <!-- Colonne Gauche : Cartographie & Caméra/Logs -->
+    <div class="left-col">
+      <div class="map-card">
+        <div class="card-header">
+          <h2>🗺️ Cartographie Temps Réel (OGM 202×202 | 0.05 m/px)</h2>
+          <div style="font-size: 11px; color: var(--text-muted);">
+            Atelier CMS 10×10 m | Origine: [-5.05, -5.05] m
+          </div>
+        </div>
+
+        <div class="map-toolbar">
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); align-self: center; margin-right: 4px;">OUTILS :</span>
+          <button class="tool-btn active" id="toolView" onclick="setEditTool('view')">👁️ Navigation</button>
+          <button class="tool-btn" id="toolKeepout" onclick="setEditTool('keepout')">🚫 Zone Interdite (Keep-Out)</button>
+          <button class="tool-btn" id="toolObstacle" onclick="setEditTool('obstacle')">📦 Obstacle Fixe / Débarras</button>
+          <button class="tool-btn" id="toolEraser" onclick="setEditTool('eraser')">🧹 Gomme</button>
+          <button class="tool-btn btn-primary" onclick="saveMapModifications()" style="margin-left: auto;">💾 Appliquer à Nav2</button>
+          <button class="tool-btn" onclick="resetMapToBaseline()">🔄 Réinitialiser Carte</button>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="mapCanvas" width="606" height="606"></canvas>
+        </div>
+
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-swatch" style="background: #10B981;"></div> ST0 (Recharge MiR)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background: #3B82F6;"></div> ST1 (Sérigraphie MPM)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background: #8B5CF6;"></div> ST2 (Convoyeur PCB)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background: #0284C7;"></div> Robot AMR</div>
+          <div class="legend-item"><div class="legend-swatch" style="background: #E11D48;"></div> Chariot Fixe Central</div>
+          <div class="legend-item"><div class="legend-swatch" style="background: rgba(239, 68, 68, 0.45); border: 1px dashed #EF4444;"></div> 🚫 Zones Interdites ISO 3691-4</div>
+          <div class="legend-item"><div class="legend-swatch" style="background: #10B981; border: 1px dotted #34D399;"></div> LiDAR Hokuyo 360°</div>
+        </div>
+      </div>
+
+      <!-- Grille Basse : Caméra en Direct + Journal d'Événements -->
+      <div class="bottom-grid">
+        <!-- Widget Caméra Gazebo -->
+        <div class="cam-card">
+          <div class="card-header">
+            <h2>📹 Caméra Robot (/camera/image_raw)</h2>
+          </div>
+          <div class="cam-wrapper">
+            <img id="cameraFeed" src="/api/camera_image" alt="Flux Caméra">
+            <div class="cam-overlay">
+              <span class="cam-live-badge">LIVE 5 FPS</span>
+              <span class="cam-fps" id="camLatency">Gazebo RGB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Journal d'Événements Horodaté -->
+        <div class="events-card">
+          <div class="card-header">
+            <h2>📜 Journal des Événements & Audit Trail (Horodaté)</h2>
+            <button class="btn" style="padding: 2px 8px; font-size: 10px;" onclick="clearEventLog()">Effacer</button>
+          </div>
+          <div class="events-list" id="eventsList">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne Droite : Sidebar Pilotage & Télémétrie -->
+    <div class="sidebar">
+
+      <!-- Panel Pilotage Manuel (D-pad & Sliders) -->
+      <div class="panel-card" id="teleopPanel">
+        <div class="panel-title">
+          <span>🕹️ Téléopération Manuelle</span>
+          <span style="font-size: 11px; color: var(--accent);" id="teleopStatusText">ZQSD / Flèches</span>
+        </div>
+
+        <div class="dpad-container">
+          <div class="dpad-row">
+            <button class="dpad-btn" id="btnUp" onmousedown="startDriving(maxLinSpeed, 0)" onmouseup="stopDriving()" ontouchstart="startDriving(maxLinSpeed, 0)" ontouchend="stopDriving()">▲</button>
+          </div>
+          <div class="dpad-row">
+            <button class="dpad-btn" id="btnLeft" onmousedown="startDriving(0, maxAngSpeed)" onmouseup="stopDriving()" ontouchstart="startDriving(0, maxAngSpeed)" ontouchend="stopDriving()">◀</button>
+            <button class="dpad-btn stop" onclick="sendQuickStop()">■</button>
+            <button class="dpad-btn" id="btnRight" onmousedown="startDriving(0, -maxAngSpeed)" onmouseup="stopDriving()" ontouchstart="startDriving(0, -maxAngSpeed)" ontouchend="stopDriving()">▶</button>
+          </div>
+          <div class="dpad-row">
+            <button class="dpad-btn" id="btnDown" onmousedown="startDriving(-maxLinSpeed * 0.7, 0)" onmouseup="stopDriving()" ontouchstart="startDriving(-maxLinSpeed * 0.7, 0)" ontouchend="stopDriving()">▼</button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <label><span>Vitesse linéaire max :</span> <span id="linVal">0.35 m/s</span></label>
+          <input type="range" id="linSlider" min="0.10" max="0.55" step="0.05" value="0.35" oninput="updateSpeedLimits()">
+        </div>
+
+        <div class="slider-group">
+          <label><span>Vitesse angulaire max :</span> <span id="angVal">0.80 rad/s</span></label>
+          <input type="range" id="angSlider" min="0.20" max="1.50" step="0.10" value="0.80" oninput="updateSpeedLimits()">
+        </div>
+      </div>
+
+      <!-- Panel Missions & Stations -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🏭 Dispatcher de Mission</span>
+          <span style="font-size: 10px; color: var(--text-muted);">AUTO DISPATCH</span>
+        </div>
+
+        <button class="btn btn-primary" onclick="dispatchMission('AUTO')" style="width: 100%; margin-bottom: 10px; justify-content: center; padding: 10px;">
+          🚀 Lancer Cycle Complet (ST0 ➔ ST1 ➔ ST2 ➔ ST0)
+        </button>
+
+        <div class="station-list">
+          <div class="station-btn" onclick="dispatchMission('ST1')">
+            <div>
+              <div class="st-id">ST1 — Sérigraphie MPM Momentum</div>
+              <div class="st-name">Prise de carte PCB (x=1.80, y=0.65)</div>
+            </div>
+            <span>➡️</span>
+          </div>
+          <div class="station-btn" onclick="dispatchMission('ST2')">
+            <div>
+              <div class="st-id">ST2 — Convoyeur & Transfert</div>
+              <div class="st-name">Dépose de carte PCB (x=-1.80, y=0.65)</div>
+            </div>
+            <span>➡️</span>
+          </div>
+          <div class="station-btn" onclick="dispatchMission('ST0')">
+            <div>
+              <div class="st-id">ST0 — Borne MiR Charge (Docking)</div>
+              <div class="st-name">Amarrage recharge 24V (x=0.0, y=-3.80)</div>
+            </div>
+            <span>➡️</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Télémétrie Temps Réel -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>📊 Télémétrie Temps Réel</span>
+          <span style="font-size: 10px; color: var(--success);" id="commRate">7 Hz</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-item">
+            <div class="label">Position X, Y</div>
+            <div class="value" id="valPos">0.00, -3.80 m</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="label">Cap (Yaw)</div>
+            <div class="value" id="valYaw">90.0°</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="label">Vitesse Lin. / Ang.</div>
+            <div class="value" id="valVel">0.00 m/s</div>
+          </div>
+          <div class="telemetry-item">
+            <div class="label">Batterie LiFePO4</div>
+            <div class="value" style="color: #34D399;" id="valBatt">100% (24.3V)</div>
+          </div>
+          <div class="telemetry-item" style="grid-column: span 2;">
+            <div class="label">Obstacle Piéton Couloir</div>
+            <div class="value" id="valObstacle" style="color: #10B981;">Voie dégagée</div>
+          </div>
+          <div class="telemetry-item" style="grid-column: span 2;">
+            <div class="label">Cible & Distance</div>
+            <div class="value" id="valTarget" style="font-size: 12px; color: #F8FAFC;">ST0 (Recharge) — 0.00 m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Audio Bimodal ISO 3691-4 -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🔊 Audio Bimodal (ISO 3691-4)</span>
+          <span id="audioStateBadge" style="font-size: 10px; color: #34D399;">MÉLODIE DOUCE</span>
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px;">
+          • Patrouille : Arpège instrumental doux (~40% vol)<br>
+          • Détection obstacle : Sirène d'alarme 2-tons (+10 dB)
+        </p>
+        <button class="btn" id="audioToggleBtn" onclick="toggleWebAudio()" style="width: 100%; justify-content: center; font-size: 11px;">
+          🔈 Écouter l'Ambiance Sonore dans le Navigateur
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── Modal Guide Réseau IP ────────────────────────── -->
+  <div class="modal-overlay" id="networkModal" onclick="closeNetworkModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 style="color: var(--accent); margin-bottom: 12px;">🌐 Architecture Réseau & Connexion de l'AMR</h2>
+      <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
+        Pour se connecter au robot mobile <strong>AMR 4.0</strong>, connectez votre tablette ou PC au réseau Wi-Fi industriel de l'usine.
+      </p>
+
+      <table class="hardware-spec-table">
+        <thead>
+          <tr>
+            <th>Composant Embarqué</th>
+            <th>Spécification Industrielle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Module Wi-Fi 6</strong></td>
+            <td><strong>Moxa AWK-3252A</strong> (IEEE 802.11ax, Fast Roaming &lt; 50 ms)</td>
+          </tr>
+          <tr>
+            <td><strong>Liaison Réseau</strong></td>
+            <td>Câble blindé M12/RJ45 Gigabit Ethernet vers PC Ubuntu 22.04 LTS</td>
+          </tr>
+          <tr>
+            <td><strong>Adresse IP Robot</strong></td>
+            <td><code id="modalRobotIp">192.168.1.50</code> (ou <code>http://localhost:8080</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top: 16px; text-align: right;">
+        <button class="btn btn-primary" onclick="closeNetworkModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Scripts JavaScript & Logique Temps Réel ──────── -->
+  <script>
+    const canvas = document.getElementById("mapCanvas");
+    const ctx = canvas.getContext("2d");
+    const C_WIDTH = canvas.width;
+    const C_HEIGHT = canvas.height;
+
+    const mapOriginX = -5.05;
+    const mapOriginY = -5.05;
+    const mapResolution = 0.05;
+    const mapPixels = 202;
+
+    let mapImage = new Image();
+    let mapLoaded = false;
+
+    // État local du robot
+    let robotData = {
+      x: 0.0,
+      y: -3.80,
+      yaw: 1.5708,
+      yaw_deg: 90.0,
+      linear_vel: 0.0,
+      angular_vel: 0.0,
+      state: "DOCKED_CHARGING",
+      current_target: "ST0 (Recharge)",
+      dist_rem: 0.0,
+      obstacle_detected: false,
+      obstacle_dist: 999.0,
+      is_safety_stopped: false,
+      audio_state: "IDLE",
+      battery_pct: 100,
+      voltage: 24.3,
+      status_text: "En veille sur borne MiR Charge",
+      control_mode: "AUTONOMOUS",
+      emergency_stop: false,
+      scan_points: []
+    };
+
+    const stations = [
+      { id: "ST0", name: "Borne Recharge MiR", x: 0.0, y: -3.80, color: "#10B981" },
+      { id: "ST1", name: "Sérigraphie MPM (Prise PCB)", x: 1.50, y: 0.65, color: "#3B82F6" },
+      { id: "ST2", name: "Quai Convoyeur (Dépose)", x: -1.50, y: 0.65, color: "#8B5CF6" },
+      { id: "ST3", name: "Four Refusion ICT", x: 1.80, y: -0.65, color: "#F59E0B" },
+      { id: "ST4", name: "Stockage Palettes PCB", x: -2.00, y: -0.65, color: "#EC4899" }
+    ];
+
+    let currentTool = "view";
+    let isDrawing = false;
+    let keepoutZones = [];
+    let editCanvas = document.createElement("canvas");
+    editCanvas.width = 202;
+    editCanvas.height = 202;
+    let editCtx = editCanvas.getContext("2d");
+
+    let maxLinSpeed = 0.35;
+    let maxAngSpeed = 0.80;
+
+    let isRecordingActive = false;
+    let narratorVoiceLang = "fr";
+    let narratorVoiceEnabled = true;
+
+    // Web Audio Synthesizer pour le retour sonore en direct
+    let audioCtx = null;
+    let webAudioEnabled = false;
+    let melodyInterval = null;
+    let alarmInterval = null;
+
+    let knownEventTimestamps = new Set();
+
+    // ── Initialisation ──────────────────────────────────
+    window.addEventListener("DOMContentLoaded", () => {
+      // 1. Restauration du thème mémorisé
+      const savedTheme = localStorage.getItem("raia_theme") || "dark";
+      applyTheme(savedTheme);
+
+      // 2. Chargement de la carte et des infos
+      loadMapImage();
+      fetchMapInfo();
+
+      // 3. Boucles asynchrones non-bloquantes
+      setInterval(fetchRobotStatus, 140);  // Télémétrie à 7 Hz
+      setInterval(refreshCameraFeed, 200); // Caméra à 5 Hz
+
+      // 4. Contrôles clavier et dessin
+      setupKeyboardControls();
+      setupCanvasDrawing();
+    });
+
+    // ── Thème Clair / Sombre ─────────────────────────────
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = (cur === "dark") ? "light" : "dark";
+      applyTheme(next);
+      localStorage.setItem("raia_theme", next);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("btnThemeToggle");
+      if (btn) {
+        btn.textContent = (theme === "dark") ? "☀️ Clair" : "🌙 Sombre";
+      }
+    }
+
+    // ── Caméra Gazebo (Refresh 5 Hz) ────────────────────
+    function refreshCameraFeed() {
+      const img = document.getElementById("cameraFeed");
+      if (img) {
+        img.src = `/api/camera_image?t=${Date.now()}`;
+      }
+    }
+
+    // ── Gestion des Modes (Objectif 2) ──────────────────
+    async function requestModeManual() {
+      try {
+        const res = await fetch("/api/mode/manual", { method: "POST" });
+        const data = await res.json();
+        addEventLog("MANUAL", "Prise de contrôle manuel demandée (Téléopération active).");
+        speakText("Prise de contrôle manuel par l'opérateur.");
+        fetchRobotStatus();
+      } catch (e) {
+        console.error("Erreur passage en mode manuel:", e);
+      }
+    }
+
+    async function requestModeAuto() {
+      try {
+        const res = await fetch("/api/mode/auto", { method: "POST" });
+        const data = await res.json();
+        addEventLog("AUTO", "Mode autonome activé.");
+        speakText("Mode autonome réengagé.");
+        fetchRobotStatus();
+      } catch (e) {
+        console.error("Erreur passage en mode auto:", e);
+      }
+    }
+
+    async function resumeMissionAuto() {
+      try {
+        const res = await fetch("/api/mode/auto", { method: "POST" });
+        addEventLog("AUTO", "Reprise de la mission autonome au dernier objectif.");
+        speakText("Reprise de la mission autonome.");
+        fetchRobotStatus();
+      } catch (e) {
+        console.error("Erreur reprise mission:", e);
+      }
+    }
+
+    async function toggleEmergencyStop() {
+      const nextEstop = !robotData.emergency_stop;
+      try {
+        const res = await fetch("/api/mode/estop", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ active: nextEstop })
+        });
+        const data = await res.json();
+        if (nextEstop) {
+          addEventLog("ESTOP", "ARRÊT D'URGENCE DÉCLENCHÉ ! Coupure moteurs.");
+          speakText("Arrêt d'urgence déclenché ! Coupure moteurs.");
+        } else {
+          addEventLog("MANUAL", "Arrêt d'urgence désengagé. Système réarmé.");
+          speakText("Arrêt d'urgence désengagé.");
+        }
+        fetchRobotStatus();
+      } catch (e) {
+        console.error("Erreur E-STOP:", e);
+      }
+    }
+
+    // ── Enregistrement Vidéo ────────────────────────────
+    async function toggleRecording() {
+      const btn = document.getElementById("btnRecordToggle");
+      if (!isRecordingActive) {
+        try {
+          const res = await fetch("/api/recording/start", { method: "POST" });
+          const data = await res.json();
+          if (data.success) {
+            isRecordingActive = true;
+            btn.classList.add("recording");
+            btn.textContent = "⏹️ Arrêter Enreg.";
+            addEventLog("INIT", "Enregistrement vidéo de la mission démarré.");
+          }
+        } catch (e) {
+          console.error("Erreur start recording:", e);
+        }
+      } else {
+        try {
+          const res = await fetch("/api/recording/stop", { method: "POST" });
+          const data = await res.json();
+          isRecordingActive = false;
+          btn.classList.remove("recording");
+          btn.textContent = "🔴 Enregistrer";
+          addEventLog("INIT", `Enregistrement finalisé : ${data.message}`);
+        } catch (e) {
+          console.error("Erreur stop recording:", e);
+        }
+      }
+    }
+
+    // ── Narrateur Vocal (FR / EN / Mute) ─────────────────
+    async function toggleVoice() {
+      const btn = document.getElementById("btnVoiceToggle");
+      if (narratorVoiceEnabled && narratorVoiceLang === "fr") {
+        narratorVoiceLang = "en";
+        btn.textContent = "🔊 Voix EN";
+        fetch("/api/narrator/lang", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({lang: "en"}) });
+      } else if (narratorVoiceEnabled && narratorVoiceLang === "en") {
+        narratorVoiceEnabled = false;
+        btn.textContent = "🔇 Voix Coupée";
+        fetch("/api/narrator/toggle", { method: "POST" });
+      } else {
+        narratorVoiceEnabled = true;
+        narratorVoiceLang = "fr";
+        btn.textContent = "🔊 Voix FR";
+        fetch("/api/narrator/toggle", { method: "POST" });
+        fetch("/api/narrator/lang", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({lang: "fr"}) });
+      }
+    }
+
+    function speakText(text) {
+      if (!narratorVoiceEnabled) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = (narratorVoiceLang === "en") ? "en-US" : "fr-FR";
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    // ── Journal d'Événements Horodaté ───────────────────
+    function addEventLog(type, text, timeStr = null) {
+      const container = document.getElementById("eventsList");
+      if (!container) return;
+      const t = timeStr || new Date().toLocaleTimeString();
+      const row = document.createElement("div");
+      row.className = "event-row";
+      row.innerHTML = `<span class="event-time">[${t}]</span> <span class="event-tag ${type}">${type}</span> <span style="color: var(--text-main);">${text}</span>`;
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearEventLog() {
+      const container = document.getElementById("eventsList");
+      if (container) container.innerHTML = "";
+    }
+
+    // ── Télémétrie & État du Robot ──────────────────────
+    async function fetchRobotStatus() {
+      try {
+        const res = await fetch("/api/status");
+        if (!res.ok) return;
+        const d = await res.json();
+        robotData = d;
+
+        // Mise à jour de l'en-tête et du badge de mode
+        const modeHeader = document.getElementById("modePillHeader");
+        const modeText = document.getElementById("modeTextHeader");
+        const btnAuto = document.getElementById("btnModeAuto");
+        const btnManual = document.getElementById("btnModeManual");
+
+        const curMode = d.control_mode || "AUTONOMOUS";
+        const isEstop = d.emergency_stop || (curMode === "EMERGENCY_STOP");
+
+        if (isEstop) {
+          modeHeader.className = "mode-pill estop";
+          modeText.textContent = "ARRÊT D'URGENCE (E-STOP)";
+          btnAuto.classList.remove("active");
+          btnManual.classList.remove("active");
+        } else if (curMode === "MANUAL") {
+          modeHeader.className = "mode-pill manual";
+          modeText.textContent = "MODE MANUEL (TÉLÉOP)";
+          btnManual.classList.add("active");
+          btnAuto.classList.remove("active");
+        } else {
+          modeHeader.className = "mode-pill auto";
+          modeText.textContent = "MODE AUTONOME";
+          btnAuto.classList.add("active");
+          btnManual.classList.remove("active");
+        }
+
+        // Télémétrie valeurs
+        document.getElementById("valPos").textContent = `${d.x.toFixed(2)}, ${d.y.toFixed(2)} m`;
+        document.getElementById("valYaw").textContent = `${d.yaw_deg.toFixed(1)}°`;
+        document.getElementById("valVel").textContent = `${d.linear_vel.toFixed(2)} m/s (${d.angular_vel.toFixed(2)} r/s)`;
+        document.getElementById("valBatt").textContent = `${d.battery_pct}% (${d.voltage.toFixed(1)}V)`;
+
+        const obstEl = document.getElementById("valObstacle");
+        if (d.obstacle_detected) {
+          obstEl.textContent = `⚠️ Détecté à ${d.obstacle_dist.toFixed(2)} m !`;
+          obstEl.style.color = "#EF4444";
+        } else {
+          obstEl.textContent = "Voie dégagée";
+          obstEl.style.color = "#10B981";
+        }
+
+        document.getElementById("valTarget").textContent = `${d.current_target || 'En attente'} — ${d.dist_rem.toFixed(2)} m`;
+
+        // Audio badge
+        const audioBadge = document.getElementById("audioStateBadge");
+        if (audioBadge) {
+          if (d.audio_state === "OBSTACLE_ALARM") {
+            audioBadge.textContent = "🚨 SIRÈNE D'ALARME (+10 dB)";
+            audioBadge.style.color = "#EF4444";
+          } else {
+            audioBadge.textContent = "MÉLODIE DOUCE (40%)";
+            audioBadge.style.color = "#34D399";
+          }
+        }
+
+        // Synchronisation des événements reçus du serveur
+        if (d.events && Array.isArray(d.events)) {
+          d.events.forEach(ev => {
+            const key = `${ev.time}_${ev.text}`;
+            if (!knownEventTimestamps.has(key)) {
+              knownEventTimestamps.add(key);
+              addEventLog(ev.type, ev.text, ev.time);
+            }
+          });
+        }
+
+        renderMap();
+      } catch (e) {
+        console.warn("Erreur status:", e);
+      }
+    }
+
+    // ── Cartographie Canvas ──────────────────────────────
+    async function fetchMapInfo() {
+      try {
+        const res = await fetch("/api/map_info");
+        const data = await res.json();
+        if (data.keepout_zones) {
+          keepoutZones = data.keepout_zones;
+          renderMap();
+        }
+      } catch (e) {}
+    }
+
+    function loadMapImage() {
+      mapImage.src = `/api/map_image?t=${Date.now()}`;
+      mapImage.onload = () => {
+        mapLoaded = true;
+        editCtx.drawImage(mapImage, 0, 0, 202, 202);
+        renderMap();
+      };
+    }
+
+    function worldToCanvas(wx, wy) {
+      const px = (wx - mapOriginX) / mapResolution;
+      const py = (5.05 - wy) / mapResolution;
+      return {
+        x: (px / mapPixels) * C_WIDTH,
+        y: (py / mapPixels) * C_HEIGHT
+      };
+    }
+
+    function canvasToWorld(cx, cy) {
+      const px = (cx / C_WIDTH) * mapPixels;
+      const py = (cy / C_HEIGHT) * mapPixels;
+      return {
+        x: mapOriginX + px * mapResolution,
+        y: 5.05 - py * mapResolution
+      };
+    }
+
+    function renderMap() {
+      ctx.clearRect(0, 0, C_WIDTH, C_HEIGHT);
+
+      if (mapLoaded) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(editCanvas, 0, 0, C_WIDTH, C_HEIGHT);
+      }
+
+      // Grille atelier
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = -4; x <= 4; x += 1.0) {
+        const p1 = worldToCanvas(x, -5);
+        const p2 = worldToCanvas(x, 5);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+      for (let y = -4; y <= 4; y += 1.0) {
+        const p1 = worldToCanvas(-5, y);
+        const p2 = worldToCanvas(5, y);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Keep-Out Zones
+      if (keepoutZones) {
+        keepoutZones.forEach(kz => {
+          const pMin = worldToCanvas(kz.x_min, kz.y_max);
+          const pMax = worldToCanvas(kz.x_max, kz.y_min);
+          const kw = pMax.x - pMin.x;
+          const kh = pMax.y - pMin.y;
+          ctx.save();
+          ctx.fillStyle = kz.color || "rgba(239, 68, 68, 0.40)";
+          ctx.strokeStyle = "#EF4444";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.fillRect(pMin.x, pMin.y, kw, kh);
+          ctx.strokeRect(pMin.x, pMin.y, kw, kh);
+
+          ctx.fillStyle = "#FCA5A5";
+          ctx.font = "bold 9px JetBrains Mono";
+          ctx.textAlign = "center";
+          const label = kz.name ? kz.name.split("—")[0].trim() : "ZONE INTERDITE";
+          ctx.fillText("🚫 " + label, pMin.x + kw / 2, pMin.y + kh / 2 + 3);
+          ctx.restore();
+        });
+      }
+
+      // Chariot fixe central (0.0, 0.65)
+      const cartPos = worldToCanvas(0.0, 0.65);
+      const cartSize = (0.54 / mapResolution) * (C_WIDTH / mapPixels);
+      ctx.save();
+      ctx.fillStyle = "#E11D48";
+      ctx.strokeStyle = "#FFE4E6";
+      ctx.lineWidth = 2;
+      ctx.fillRect(cartPos.x - cartSize / 2, cartPos.y - cartSize / 2, cartSize, cartSize);
+      ctx.strokeRect(cartPos.x - cartSize / 2, cartPos.y - cartSize / 2, cartSize, cartSize);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 9px Inter";
+      ctx.textAlign = "center";
+      ctx.fillText("CHARIOT FIXE", cartPos.x, cartPos.y - cartSize / 2 - 4);
+      ctx.restore();
+
+      // Stations
+      stations.forEach(st => {
+        const p = worldToCanvas(st.x, st.y);
+        ctx.save();
+        ctx.fillStyle = st.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = "bold 10px JetBrains Mono";
+        ctx.fillStyle = "#F8FAFC";
+        ctx.textAlign = "center";
+        ctx.fillText(st.id, p.x, p.y - 12);
+        ctx.restore();
+      });
+
+      // LiDAR points
+      if (robotData.scan_points && robotData.scan_points.length > 0) {
+        ctx.fillStyle = robotData.obstacle_detected ? "#EF4444" : "#10B981";
+        robotData.scan_points.forEach(pt => {
+          const lp = worldToCanvas(pt[0], pt[1]);
+          ctx.beginPath();
+          ctx.arc(lp.x, lp.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Robot AMR
+      const rPos = worldToCanvas(robotData.x, robotData.y);
+      const rLength = (0.60 / mapResolution) * (C_WIDTH / mapPixels);
+      const rWidth = (0.36 / mapResolution) * (C_WIDTH / mapPixels);
+
+      ctx.save();
+      ctx.translate(rPos.x, rPos.y);
+      ctx.rotate(-robotData.yaw);
+
+      ctx.fillStyle = robotData.is_safety_stopped ? "#DC2626" : (robotData.control_mode === "MANUAL" ? "#D97706" : "#0284C7");
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-rLength / 2, -rWidth / 2, rLength, rWidth);
+      ctx.strokeRect(-rLength / 2, -rWidth / 2, rLength, rWidth);
+
+      // Flèche cap
+      ctx.fillStyle = "#FCD34D";
+      ctx.beginPath();
+      ctx.moveTo(rLength / 2 + 6, 0);
+      ctx.lineTo(rLength / 2 - 4, -5);
+      ctx.lineTo(rLength / 2 - 4, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // ── Pilotage Manuel & Raccourcis Clavier ─────────────
+    let driveInterval = null;
+
+    function startDriving(lin, ang) {
+      // Si on n'est pas déjà en mode manuel, basculer automatiquement
+      if (robotData.control_mode !== "MANUAL") {
+        requestModeManual();
+      }
+      stopDriving();
+      sendTwist(lin, ang);
+      driveInterval = setInterval(() => sendTwist(lin, ang), 100);
+    }
+
+    function stopDriving() {
+      if (driveInterval) {
+        clearInterval(driveInterval);
+        driveInterval = null;
+      }
+      sendTwist(0, 0);
+    }
+
+    function sendQuickStop() {
+      stopDriving();
+      sendTwist(0, 0);
+    }
+
+    function sendTwist(lin, ang) {
+      fetch("/api/teleop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ linear: lin, angular: ang })
+      }).catch(() => {});
+    }
+
+    function updateSpeedLimits() {
+      maxLinSpeed = parseFloat(document.getElementById("linSlider").value);
+      maxAngSpeed = parseFloat(document.getElementById("angSlider").value);
+      document.getElementById("linVal").textContent = `${maxLinSpeed.toFixed(2)} m/s`;
+      document.getElementById("angVal").textContent = `${maxAngSpeed.toFixed(2)} rad/s`;
+    }
+
+    function setupKeyboardControls() {
+      const keysPressed = {};
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyZ", "KeyS", "KeyQ", "KeyD"].includes(e.code)) {
+          e.preventDefault();
+        }
+        if (keysPressed[e.code]) return;
+        keysPressed[e.code] = true;
+
+        if (e.code === "Space") {
+          toggleEmergencyStop();
+          return;
+        }
+
+        let lin = 0;
+        let ang = 0;
+        if (keysPressed["KeyW"] || keysPressed["KeyZ"] || keysPressed["ArrowUp"]) lin += maxLinSpeed;
+        if (keysPressed["KeyS"] || keysPressed["ArrowDown"]) lin -= maxLinSpeed * 0.7;
+        if (keysPressed["KeyA"] || keysPressed["KeyQ"] || keysPressed["ArrowLeft"]) ang += maxAngSpeed;
+        if (keysPressed["KeyD"] || keysPressed["ArrowRight"]) ang -= maxAngSpeed;
+
+        if (lin !== 0 || ang !== 0) {
+          startDriving(lin, ang);
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        delete keysPressed[e.code];
+        let lin = 0;
+        let ang = 0;
+        if (keysPressed["KeyW"] || keysPressed["KeyZ"] || keysPressed["ArrowUp"]) lin += maxLinSpeed;
+        if (keysPressed["KeyS"] || keysPressed["ArrowDown"]) lin -= maxLinSpeed * 0.7;
+        if (keysPressed["KeyA"] || keysPressed["KeyQ"] || keysPressed["ArrowLeft"]) ang += maxAngSpeed;
+        if (keysPressed["KeyD"] || keysPressed["ArrowRight"]) ang -= maxAngSpeed;
+
+        if (lin === 0 && ang === 0) {
+          stopDriving();
+        } else {
+          startDriving(lin, ang);
+        }
+      });
+    }
+
+    // ── Édition de Cartographie ──────────────────────────
+    function setEditTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll(".tool-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("tool" + tool.charAt(0).toUpperCase() + tool.slice(1));
+      if (btn) btn.classList.add("active");
+    }
+
+    function setupCanvasDrawing() {
+      canvas.addEventListener("mousedown", (e) => {
+        if (currentTool === "view") return;
+        isDrawing = true;
+        drawOnCanvas(e);
+      });
+      canvas.addEventListener("mousemove", (e) => {
+        if (!isDrawing || currentTool === "view") return;
+        drawOnCanvas(e);
+      });
+      window.addEventListener("mouseup", () => { isDrawing = false; });
+    }
+
+    function drawOnCanvas(e) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (C_WIDTH / rect.width);
+      const cy = (e.clientY - rect.top) * (C_HEIGHT / rect.height);
+      const px = (cx / C_WIDTH) * 202;
+      const py = (cy / C_HEIGHT) * 202;
+
+      editCtx.save();
+      if (currentTool === "obstacle") {
+        editCtx.fillStyle = "#000000";
+        editCtx.beginPath();
+        editCtx.arc(px, py, 4, 0, Math.PI * 2);
+        editCtx.fill();
+      } else if (currentTool === "keepout") {
+        editCtx.fillStyle = "#000000";
+        editCtx.fillRect(px - 5, py - 5, 10, 10);
+      } else if (currentTool === "eraser") {
+        editCtx.fillStyle = "#FFFFFF";
+        editCtx.beginPath();
+        editCtx.arc(px, py, 6, 0, Math.PI * 2);
+        editCtx.fill();
+      }
+      editCtx.restore();
+      renderMap();
+    }
+
+    async function saveMapModifications() {
+      const imgBase64 = editCanvas.toDataURL("image/png");
+      try {
+        const res = await fetch("/api/save_map_edits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image_base64: imgBase64 })
+        });
+        const data = await res.json();
+        addEventLog("INIT", "Nouvelle cartographie enregistrée et injectée dans Nav2.");
+        speakText("Cartographie mise à jour et appliquée.");
+        loadMapImage();
+      } catch (e) {
+        console.error("Erreur sauvegarde carte:", e);
+      }
+    }
+
+    async function resetMapToBaseline() {
+      try {
+        const res = await fetch("/api/reset_map", { method: "POST" });
+        addEventLog("INIT", "Cartographie réinitialisée à la version d'origine.");
+        speakText("Cartographie réinitialisée.");
+        loadMapImage();
+      } catch (e) {}
+    }
+
+    function dispatchMission(stId) {
+      fetch("/api/station", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ station: stId })
+      });
+      addEventLog("AUTO", `Ordre de mission envoyé : vers ${stId}`);
+    }
+
+    // Modal
+    function openNetworkModal() {
+      document.getElementById("networkModal").classList.add("open");
+    }
+    function closeNetworkModal() {
+      document.getElementById("networkModal").classList.remove("open");
+    }
+
+    function toggleWebAudio() {
+      const btn = document.getElementById("audioToggleBtn");
+      webAudioEnabled = !webAudioEnabled;
+      btn.textContent = webAudioEnabled ? "🔊 Ambiance Sonore Active dans Navigateur" : "🔈 Écouter l'Ambiance Sonore dans le Navigateur";
+    }
+  </script>
+</body>
+</html>
