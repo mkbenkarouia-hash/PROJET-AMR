@@ -39,6 +39,5 @@ Thumbs.db
 scratch/
 raia_amr_description/scratch/
 
-# Local documentation & presentation drafts (kept locally only)
+# Local documentation (kept locally only)
 DOCS/
-build_presentation_deck.py
